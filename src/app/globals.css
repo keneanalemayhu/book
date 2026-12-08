@@ -1,0 +1,66 @@
+@import "tailwindcss";
+@import "@fontsource-variable/noto-sans-ethiopic";
+
+@theme {
+  --font-sans: "Noto Sans Ethiopic Variable", "Nyala", "Ebrima", system-ui, sans-serif;
+  --color-paper: #f8f5ec;   /* the booklet's cream pages */
+  --color-card: #fffdf8;
+  --color-ink: #1c2633;
+  --color-muted: #5d6877;
+  --color-line: #ddd6c4;
+  --color-cover: #1f6fbf;   /* the booklet's blue cover, darkened for text */
+  --color-cover-soft: #e3eefa;
+  --color-good: #1f7a4d;
+  --color-good-soft: #e2f3ea;
+  --color-warn: #a4561a;
+  --color-warn-soft: #fbeee2;
+  --color-bad: #b3261e;
+}
+
+html {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-size: 17px; /* comfortable for reading on a phone */
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100dvh;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.field {
+  @apply w-full rounded-lg border border-line bg-white px-3 py-2.5 text-base outline-none focus:border-cover focus:ring-2 focus:ring-cover/20;
+}
+
+.label {
+  @apply mb-1 block text-sm font-medium text-muted;
+}
+
+.btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-base font-semibold transition disabled:opacity-50;
+}
+
+.btn-primary {
+  @apply bg-cover text-white hover:bg-cover/90;
+}
+
+.btn-ghost {
+  @apply border border-line bg-card text-ink hover:bg-white;
+}
+
+.card {
+  @apply rounded-xl border border-line bg-card;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  html {
+    background: white;
+  }
+}
