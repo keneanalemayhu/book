@@ -10,7 +10,7 @@
   "scripts": {
     "dev": "next dev -p 4500",
     "build": "next build",
-    "start": "next start -p ${PORT:-4500}",
+    "start": "next start -p 4500",
     "lint": "tsc --noEmit",
     "test": "tsx --test src/lib/*.test.ts",
     "db:setup": "node scripts/setup-db.mjs"
