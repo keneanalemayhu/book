@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { isUniqueViolation, one, pool } from "@/lib/db";
 import { checkPin, lock, requirePin } from "@/lib/pin";
 import { parseBirr } from "@/lib/money";
-import { parseIsoDate, toEthiopian } from "@/lib/ethiopian";
+import { parseIsoDate } from "@/lib/ethiopian";
 
 export type FormState = { error?: string; ok?: string; at?: number } | undefined;
 
@@ -111,54 +111,6 @@ export async function recordPayments(memberId: number, year: number, _: FormStat
 export async function deletePayment(id: number) {
   await requirePin();
   await pool.query("DELETE FROM payment WHERE id = $1", [id]);
-  revalidatePath("/", "layout");
-}
-
-// ---------- Funds & expenses ----------
-
-export async function createFund(_: FormState, fd: FormData): Promise<FormState> {
-  await requirePin();
-  const name = text(fd, "name");
-  if (!name) return { error: "ስም ያስፈልጋል።" };
-  try {
-    await pool.query("INSERT INTO fund (name) VALUES ($1)", [name]);
-  } catch (e) {
-    if (isUniqueViolation(e)) return { error: "ይህ ስም አስቀድሞ አለ።" };
-    throw e;
-  }
-  revalidatePath("/", "layout");
-  return done("ተጨምሯል።");
-}
-
-export async function setFundActive(id: number, active: boolean) {
-  await requirePin();
-  await pool.query("UPDATE fund SET active = $1 WHERE id = $2", [active, id]);
-  revalidatePath("/", "layout");
-}
-
-export async function createExpense(_: FormState, fd: FormData): Promise<FormState> {
-  await requirePin();
-  const fundId = Number(text(fd, "fundId"));
-  const amount = parseBirr(text(fd, "amount") ?? "");
-  const spentOn = parseIsoDate(text(fd, "spentOn") ?? "");
-  const description = text(fd, "description");
-  if (!Number.isInteger(fundId) || fundId < 1) return { error: "የወጪውን ዓይነት ይምረጡ።" };
-  if (amount === null) return { error: "መጠኑ ትክክል አይደለም።" };
-  if (!spentOn) return { error: "ቀኑ ትክክል አይደለም።" };
-  if (!description) return { error: "ወጪው ለምን እንደሆነ ይጻፉ።" };
-  const eth = toEthiopian(spentOn);
-  await pool.query(
-    `INSERT INTO expense (fund_id, spent_on, year, month, amount, description, paid_to)
-     VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-    [fundId, spentOn.toISOString().slice(0, 10), eth.year, eth.month, amount, description, text(fd, "paidTo")],
-  );
-  revalidatePath("/", "layout");
-  return done("ወጪው ተመዝግቧል።");
-}
-
-export async function deleteExpense(id: number) {
-  await requirePin();
-  await pool.query("DELETE FROM expense WHERE id = $1", [id]);
   revalidatePath("/", "layout");
 }
 

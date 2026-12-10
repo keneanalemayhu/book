@@ -2,16 +2,14 @@
 
 A digital version of the church's Gospel Partners membership booklet (የአባልነት ደብተር): every member pays a set amount each month (usually 100 birr), and the money goes to charity, mission and other work outside the church. It is separate from tithes and gifts.
 
-v1 is deliberately small: one user (the treasurer), a 6-digit PIN instead of accounts, Amharic interface, Ethiopian calendar throughout.
+v1 is deliberately small: one user (the treasurer), a 6-digit PIN instead of accounts, Amharic interface, Ethiopian calendar throughout, income only — no expense tracking.
 
 ## What it does
 
-- **Members** — the front page of the booklet: number (ቁጥር), full name, sub-city/kebele, phone, home fellowship (የቤት ህብረት), usual monthly amount. Members who stop are marked inactive, never deleted.
-- **Monthly payments** — each member's page shows the booklet table (መስከረም … ነሐሴ) for any year. Tick one or several months, enter the amount and the Ethiopian date, save. Unpaid past months are highlighted.
-- **Year sheet** — every member × 12 months on one page, filter by fellowship, print or download for Excel.
-- **Expenses** — money going out, tagged by purpose (በጎ አድራጎት, ሚሽን, ሌሎች ወጪዎች; add more).
-- **Summary** — money in hand, this month's collection and who hasn't paid yet (with tap-to-call), month-by-month income and spending, spending by purpose.
-- **Exports** — members, all payments, all expenses as CSV (opens in Excel with Amharic intact).
+- **Members (አባላት)** — one combined list and year sheet: every member with their 12 months of payments and the year's total, searchable by name/number/phone, filterable by fellowship, any year, print or download for Excel. Members who stop are marked inactive, never deleted.
+- **A member's page** — click a name to see their full booklet entry: number (ቁጥር), address, phone, home fellowship (የቤት ህብረት), usual monthly amount, the booklet table (መስከረም … ነሐሴ) for any year, and the form to record a payment (tick one or several months, amount, Ethiopian date). Unpaid past months are highlighted.
+- **Summary** — money in hand, this month's collection and who hasn't paid yet (with tap-to-call), month-by-month income.
+- **Exports** — members/year sheet and all payments as CSV (opens in Excel with Amharic intact).
 
 Money is stored as whole santim (integers), so totals never drift.
 
@@ -20,7 +18,7 @@ Money is stored as whole santim (integers), so totals never drift.
 Next.js 16 (App Router, server actions) · PostgreSQL via `pg` with plain SQL · Tailwind 4 · Noto Sans Ethiopic. No ORM, no auth library.
 
 ```
-db/schema.sql          tables + default funds (idempotent, run on every deploy)
+db/schema.sql          tables (idempotent, run on every deploy)
 src/lib/ethiopian.ts   Ethiopian ↔ Gregorian calendar
 src/lib/pin.ts         PIN check, session cookie, lockout after 5 wrong tries
 src/lib/book.ts        report queries
@@ -73,4 +71,4 @@ Edit `BOOK_PIN` in `.env`, then `pm2 restart book --update-env`. Every device is
 
 ## Not in v1 (on purpose)
 
-Multiple users or roles, member self-service, SMS reminders, receipts, yearly budgets per purpose, photos. The schema leaves room for all of them.
+Expense tracking, multiple users or roles, member self-service, SMS reminders, receipts, photos.

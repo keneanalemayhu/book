@@ -6,8 +6,6 @@ import { usePathname } from "next/navigation";
 const LINKS = [
   { href: "/", label: "ማጠቃለያ" },
   { href: "/members", label: "አባላት" },
-  { href: "/sheet", label: "የዓመት መዝገብ" },
-  { href: "/expenses", label: "ወጪዎች" },
   { href: "/settings", label: "ቅንብሮች" },
 ];
 

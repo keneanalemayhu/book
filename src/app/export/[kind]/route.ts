@@ -28,7 +28,8 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ kind
 
   if (kind === "sheet") {
     const year = yearParam(yearArg ?? undefined);
-    const sheet = await loadSheet(year);
+    const sp = req.nextUrl.searchParams;
+    const sheet = await loadSheet(year, { search: sp.get("q") ?? "", fellowship: sp.get("f") ?? "", all: sp.get("all") === "1" });
     name = `mezgeb-${year}`;
     rows = [
       ["ቁጥር", "ሙሉ ስም", "ህብረት", ...BOOK_MONTHS, "ድምር"],
@@ -66,19 +67,6 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ kind
     rows = [
       ["ቁጥር", "ሙሉ ስም", "ዓ.ም", "ወር", "ብር", "የተከፈለበት ቀን", "ማስታወሻ"],
       ...list.map((p) => [p.number, p.full_name, p.year, MONTHS[p.month - 1], birr(p.amount), ethDate(p.paid_on), p.note]),
-    ];
-  } else if (kind === "expenses") {
-    const year = yearArg ? yearParam(yearArg) : null;
-    const list = await query<{ spent_on: string; fund: string; description: string; paid_to: string | null; amount: number }>(
-      `SELECT e.spent_on, f.name AS fund, e.description, e.paid_to, e.amount
-         FROM expense e JOIN fund f ON f.id = e.fund_id
-        WHERE $1::int IS NULL OR e.year = $1 ORDER BY e.spent_on, e.id`,
-      [year],
-    );
-    name = year ? `wechiwoch-${year}` : "wechiwoch";
-    rows = [
-      ["ቀን", "ዓይነት", "ዝርዝር", "የተከፈለው ለ", "ብር"],
-      ...list.map((e) => [ethDate(e.spent_on), e.fund, e.description, e.paid_to, birr(e.amount)]),
     ];
   } else {
     return new NextResponse("Not found", { status: 404 });

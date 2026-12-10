@@ -23,9 +23,6 @@ export default async function SettingsPage() {
           <a href="/export/payments" className="btn btn-ghost">
             <Download className="h-4 w-4" /> ሁሉም ክፍያዎች
           </a>
-          <a href="/export/expenses" className="btn btn-ghost">
-            <Download className="h-4 w-4" /> ሁሉም ወጪዎች
-          </a>
         </div>
       </section>
     </div>

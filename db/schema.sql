@@ -1,6 +1,7 @@
 -- Book schema. Safe to run again: it only creates what is missing.
 -- Amounts are whole santim (1 birr = 100 santim), like the ብር / ሳ columns of the booklet.
 -- Years and months are Ethiopian (E.C.): month 1 = መስከረም … 12 = ነሐሴ, 13 = ጳጉሜ.
+-- v1 records income only (monthly contributions); there is no expense tracking.
 
 -- One member = one booklet (የአባልነት ደብተር)
 CREATE TABLE IF NOT EXISTS member (
@@ -31,31 +32,9 @@ CREATE TABLE IF NOT EXISTS payment (
 );
 CREATE INDEX IF NOT EXISTS payment_year_month ON payment (year, month);
 
--- What the money is spent on: charity, mission, …
-CREATE TABLE IF NOT EXISTS fund (
-  id     serial PRIMARY KEY,
-  name   text NOT NULL UNIQUE,
-  active boolean NOT NULL DEFAULT true
-);
-
-CREATE TABLE IF NOT EXISTS expense (
-  id          serial PRIMARY KEY,
-  fund_id     integer NOT NULL REFERENCES fund(id) ON DELETE RESTRICT,
-  spent_on    date NOT NULL,
-  year        integer NOT NULL,   -- Ethiopian year/month of spent_on, kept for reports
-  month       integer NOT NULL CHECK (month BETWEEN 1 AND 13),
-  amount      integer NOT NULL CHECK (amount > 0),
-  description text NOT NULL,
-  paid_to     text,
-  created_at  timestamptz NOT NULL DEFAULT now()
-);
-CREATE INDEX IF NOT EXISTS expense_year_month ON expense (year, month);
-
 -- Money already in hand before the book went digital
 CREATE TABLE IF NOT EXISTS settings (
   id              integer PRIMARY KEY DEFAULT 1 CHECK (id = 1),
   opening_balance integer NOT NULL DEFAULT 0
 );
 INSERT INTO settings (id) VALUES (1) ON CONFLICT DO NOTHING;
-
-INSERT INTO fund (name) VALUES ('በጎ አድራጎት'), ('ሚሽን'), ('ሌሎች ወጪዎች') ON CONFLICT DO NOTHING;
